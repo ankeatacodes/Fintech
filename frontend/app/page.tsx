@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { ArrowRight, Zap, Shield, CheckCircle, Globe2, MapPin, Building2, Smartphone, CreditCard, Home as HomeIcon, Search, Briefcase, TrendingUp } from 'lucide-react'
+import { ArrowRight, Zap, Shield, CheckCircle, Globe2, MapPin, Building2, Smartphone, CreditCard, Home as HomeIcon, Search, Briefcase, TrendingUp, AlertTriangle, Lock, Eye, PhoneOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Footer } from '@/components/layout/footer'
 
 export default function Home() {
   return (
@@ -258,26 +259,144 @@ export default function Home() {
         {/* Supported Countries */}
         <section className="bg-white py-20 dark:bg-gray-900">
           <div className="container mx-auto px-4">
-            <h2 className="mb-12 text-center text-3xl font-bold">Send Money From These Countries</h2>
+            <h2 className="mb-12 text-center text-3xl font-bold">Countries We Support</h2>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
               {[
-                { flag: '🇺🇸', name: 'United States' },
-                { flag: '🇬🇧', name: 'United Kingdom' },
-                { flag: '🇲🇾', name: 'Malaysia' },
+                { flag: '🇮🇪', name: 'Ireland' },
+                { flag: '🇸🇪', name: 'Sweden' },
+                { flag: '🇩🇰', name: 'Denmark' },
+                { flag: '🇳🇴', name: 'Norway' },
+                { flag: '🇮🇳', name: 'India' },
+                { flag: '🇧🇩', name: 'Bangladesh' },
+                { flag: '🇳🇵', name: 'Nepal' },
+                { flag: '🇨🇳', name: 'China' },
+                { flag: '🇵🇭', name: 'Philippines' },
+                { flag: '🇧🇯', name: 'Benin' },
+                { flag: '🇷🇼', name: 'Rwanda' },
+                { flag: '🇿🇲', name: 'Zambia' },
                 { flag: '🇨🇦', name: 'Canada' },
-                { flag: '🇸🇬', name: 'Singapore' },
-                { flag: '🇦🇺', name: 'Australia' },
+                { flag: '🇦🇷', name: 'Argentina' },
+                { flag: '🇺🇸', name: 'USA' },
+                { flag: '🇵🇱', name: 'Poland' },
+                { flag: '🇬🇷', name: 'Greece' },
               ].map((country) => (
                 <div key={country.name} className="flex flex-col items-center rounded-xl border border-gray-100 bg-gray-50 p-6 text-center transition-colors hover:border-[#c00101]/20 hover:bg-[#c00101]/5 dark:border-gray-800 dark:bg-gray-800 dark:hover:border-red-900">
                   <span className="mb-3 text-4xl">{country.flag}</span>
                   <h3 className="font-semibold text-gray-900 dark:text-white">{country.name}</h3>
-                  <p className="mt-1 text-xs text-gray-500">Send money from {country.name}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
+
+        {/* Fraud Prevention Section */}
+        <section className="py-20 bg-gradient-to-br from-red-950 via-gray-950 to-red-950 text-white">
+          <div className="container mx-auto px-4">
+            <div className="mx-auto max-w-5xl">
+              {/* Header */}
+              <div className="mb-12 text-center">
+                <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-500/20 ring-4 ring-red-500/30">
+                  <AlertTriangle className="h-10 w-10 text-red-400" />
+                </div>
+                <h2 className="text-4xl font-bold mb-4">
+                  Fraud{' '}
+                  <span className="text-red-400">Prevention</span>
+                </h2>
+                <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+                  Protecting your money is our top priority. Learn how to recognise scams and keep your transfers safe.
+                </p>
+              </div>
+
+              {/* Warning Banner */}
+              <div className="mb-10 rounded-2xl border border-red-500/40 bg-red-500/10 p-6 backdrop-blur-sm">
+                <div className="flex items-start gap-4">
+                  <AlertTriangle className="h-6 w-6 flex-shrink-0 text-red-400 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-red-300 mb-1">Important Notice</p>
+                    <p className="text-gray-300 text-sm leading-relaxed">
+                      Remnika will <strong className="text-white">never</strong> ask you to send money to verify your account, pay a fee to receive a transfer, or share your password or OTP with anyone — including our staff. If anyone claims to be from Remnika and requests this, it is a scam.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Scam Types Grid */}
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-12">
+                {[
+                  {
+                    icon: PhoneOff,
+                    title: 'Impersonation Scams',
+                    desc: 'Fraudsters pretend to be Remnika agents, banks, or government officials to gain your trust.',
+                    color: 'text-orange-400',
+                    bg: 'bg-orange-500/10',
+                  },
+                  {
+                    icon: Eye,
+                    title: 'Phishing Attacks',
+                    desc: 'Fake emails or websites that look like Remnika, designed to steal your login credentials.',
+                    color: 'text-yellow-400',
+                    bg: 'bg-yellow-500/10',
+                  },
+                  {
+                    icon: Lock,
+                    title: 'Romance & Investment',
+                    desc: 'Scammers build trust online then ask you to send money as a "loan" or "investment opportunity".',
+                    color: 'text-pink-400',
+                    bg: 'bg-pink-500/10',
+                  },
+                  {
+                    icon: AlertTriangle,
+                    title: 'Advance Fee Fraud',
+                    desc: 'You are promised a large sum but must pay fees upfront. No payment ever arrives.',
+                    color: 'text-red-400',
+                    bg: 'bg-red-500/10',
+                  },
+                ].map((item) => (
+                  <div key={item.title} className={`rounded-2xl border border-white/10 ${item.bg} p-6 backdrop-blur-sm`}>
+                    <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10`}>
+                      <item.icon className={`h-6 w-6 ${item.color}`} />
+                    </div>
+                    <h3 className="mb-2 font-bold text-white">{item.title}</h3>
+                    <p className="text-sm text-gray-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Safety Tips */}
+              <div className="rounded-2xl border border-green-500/30 bg-green-500/10 p-8">
+                <h3 className="mb-6 text-xl font-bold text-green-400 flex items-center gap-2">
+                  <Shield className="h-5 w-5" />
+                  Stay Safe — Golden Rules
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    'Only send money to people you know and trust in real life.',
+                    'Never share your OTP, password, or PIN with anyone.',
+                    'Double-check the recipient\'s account details before confirming.',
+                    'Be suspicious of urgent requests or "too good to be true" offers.',
+                    'Use only the official Remnika app or website at remnika.com.',
+                    'Contact our support team immediately if something feels wrong.',
+                  ].map((tip) => (
+                    <div key={tip} className="flex items-start gap-3">
+                      <CheckCircle className="h-5 w-5 flex-shrink-0 text-green-400 mt-0.5" />
+                      <p className="text-sm text-gray-300">{tip}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <p className="mt-8 text-center text-sm text-gray-500">
+                Suspect fraud?{' '}
+                <Link href="/support" className="text-red-400 underline hover:text-red-300">
+                  Report it immediately
+                </Link>
+                {' '}or call our 24/7 fraud line.
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
+      <Footer />
     </div>
   )
 }

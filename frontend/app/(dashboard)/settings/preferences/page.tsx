@@ -9,13 +9,26 @@ import { Button } from '@/components/ui/button'
 import { useTheme } from 'next-themes'
 import { useLanguage } from '@/lib/language-context'
 import { Language } from '@/lib/translations'
+import { useProfile } from '@/hooks/use-profile'
 
 export default function PreferencesPage() {
     const { theme, setTheme } = useTheme()
     const { language, setLanguage, t } = useLanguage()
+    const { data: profile } = useProfile()
     const [mounted, setMounted] = useState(false)
     const [pushEnabled, setPushEnabled] = useState(true)
     const [emailEnabled, setEmailEnabled] = useState(true)
+
+    const COUNTRY_CURRENCY_MAP: Record<string, string> = {
+        'Ireland': 'EUR', 'Sweden': 'SEK', 'Denmark': 'DKK',
+        'Norway': 'NOK', 'India': 'INR', 'Bangladesh': 'BDT',
+        'Nepal': 'NPR', 'China': 'CNY', 'Philippines': 'PHP',
+        'Benin': 'XOF', 'Rwanda': 'RWF', 'Zambia': 'ZMW',
+        'Canada': 'CAD', 'Argentina': 'ARS', 'USA': 'USD',
+        'Poland': 'PLN', 'Greece': 'EUR'
+    };
+
+    const defaultCurrency = profile?.country ? COUNTRY_CURRENCY_MAP[profile.country] || 'USD' : 'USD';
 
     // Avoid hydration mismatch
     useEffect(() => {
@@ -83,14 +96,12 @@ export default function PreferencesPage() {
                                     </div>
                                     <div>
                                         <p className="font-medium text-gray-900 dark:text-white">{t('preferences.currency')}</p>
-                                        <p className="text-sm text-gray-500">For display purposes</p>
+                                        <p className="text-sm text-gray-500">Based on your location{profile?.country ? `: ${profile.country}` : ''}</p>
                                     </div>
                                 </div>
-                                <select className="bg-transparent text-sm font-medium text-gray-900 outline-none dark:text-white text-right">
-                                    <option>USD ($)</option>
-                                    <option>EUR (€)</option>
-                                    <option>GBP (£)</option>
-                                </select>
+                                <div className="text-sm font-semibold text-gray-700 bg-gray-100 dark:bg-gray-800 dark:text-gray-300 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                                    {defaultCurrency}
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
@@ -152,7 +163,7 @@ export default function PreferencesPage() {
                                     </div>
                                     <div>
                                         <p className="font-medium text-gray-900 dark:text-white">Theme</p>
-                                        <p className="text-sm text-gray-500">Light / Dark mode</p>
+                                        <p className="text-sm text-gray-500">Light / Dark / Device default</p>
                                     </div>
                                 </div>
                                 <div className="flex rounded-lg border border-gray-200 p-1 dark:border-gray-800">
@@ -172,7 +183,7 @@ export default function PreferencesPage() {
                                         onClick={() => setTheme('system')}
                                         className={`rounded px-3 py-1 text-sm font-medium transition-colors ${theme === 'system' ? 'bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white' : 'text-gray-500 hover:text-gray-900'}`}
                                     >
-                                        Auto
+                                        Default
                                     </button>
                                 </div>
                             </div>

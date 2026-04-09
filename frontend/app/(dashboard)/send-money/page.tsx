@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, ArrowRight, Clock, TrendingDown, Zap, Shield, ArrowDownUp } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Clock, TrendingDown, Zap, Shield, ArrowDownUp, Banknote, Building2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,10 @@ import { Badge } from '@/components/ui/badge'
 import { CountrySelector, COUNTRIES } from '@/components/ui/country-selector'
 import { useSendMoneyStore } from '@/hooks/use-send-money-store'
 import { useRouter } from 'next/navigation'
-
+import { DailyLimitBanner } from '@/components/daily-limit-banner'
+import { PromoCodeInput } from '@/components/promo-code-input'
+import { useFeeQuote } from '@/hooks/use-fee-quote'
+import { useExchangeRateStatus } from '@/hooks/use-exchange-rate-status'
 
 
 interface Quote {
@@ -24,6 +27,11 @@ interface Quote {
     fees: {
         transferFee: number
         serviceFee: number
+        taxAmount: number
+        totalPayable: number
+        promoDiscountAmount?: number
+        promoDiscountPercent?: number
+        promoCode?: string
     }
     expiresAt: number
 }
@@ -39,17 +47,25 @@ export default function SendMoneyPage() {
         amount, setAmount,
         sourceCountry, setSourceCountry,
         targetCountry, setTargetCountry,
-        quote, setQuote
+        quote, setQuote,
+        deliveryMethod, setDeliveryMethod
     } = useSendMoneyStore()
 
     const { data: balances } = useWalletBalances();
 
     const [currentStep, setCurrentStep] = useState(1)
-    const [isLoadingQuote, setIsLoadingQuote] = useState(false)
     const [secondsRemaining, setSecondsRemaining] = useState(0)
 
-    // Fetch real-time rates
-    const { rates, isLoading: isRatesLoading } = useExchangeRates(sourceCountry?.currency || 'USD')
+    // Using the proactive exchange rate status
+    const { getPairStatus } = useExchangeRateStatus()
+    const pairStatus = sourceCountry && targetCountry ? getPairStatus(sourceCountry.currency, targetCountry.currency) : { ageSeconds: 0, isStale: false }
+    const rateStatusColor = pairStatus.isStale ? 'bg-gray-400' : (pairStatus.ageSeconds > 60 ? 'bg-yellow-400' : 'bg-green-500')
+
+    const [promoCode, setPromoCode] = useState<string | undefined>(undefined);
+
+    // Using the real backend rules engine via DTO
+    const { quote: backendQuote, isLoading: isQuoteLoading } = useFeeQuote(amount, sourceCountry?.currency || 'USD', targetCountry?.currency || 'USD', targetCountry?.code || 'DEFAULT', promoCode)
+    const isLoadingQuote = isQuoteLoading;
 
     // Initialize countries if not set in store
     useEffect(() => {
@@ -57,59 +73,16 @@ export default function SendMoneyPage() {
         if (!targetCountry) setTargetCountry(COUNTRIES[4])
     }, [])
 
-    // Generate quote when amount changes
+    // Update store state and expiry when backend quote changes
     useEffect(() => {
-        if (!amount || parseFloat(amount) <= 0 || !sourceCountry || !targetCountry || !rates) {
-            setQuote(null)
-            return
-        }
-
-        setIsLoadingQuote(true)
-
-        // Check balance
-        const sourceWallet = balances?.find(b => b.currency === sourceCountry.currency) || balances?.[0];
-        if (sourceWallet) {
-            const amountNum = parseFloat(amount);
-            if (amountNum > sourceWallet.amount) {
-                // Delay slightly to confirm
-                setTimeout(() => {
-                    setQuote(null);
-                    setIsLoadingQuote(false);
-                    // Optional: You could set a specific error state here to show "Insufficient Balance" in UI
-                    console.warn("Insufficient funds");
-                }, 200);
-                return;
-            }
-        }
-        // Simulate calculation delay for UX
-        const timer = setTimeout(() => {
-            const sourceAmt = parseFloat(amount)
-            // Use real-time rate
-            const rate = rates[targetCountry.currency] || 1
-            const transferFee = sourceAmt * 0.01 // 1% transfer fee
-            const serviceFee = sourceAmt * 0.01 // 1% service fee (percentage-based)
-            const totalFees = transferFee + serviceFee // Total: 2%
-            const targetAmt = (sourceAmt - totalFees) * rate
-
-            setQuote({
-                quoteId: `Q${Date.now()}`,
-                sourceCurrency: sourceCountry.currency,
-                targetCurrency: targetCountry.currency,
-                sourceAmount: sourceAmt,
-                targetAmount: targetAmt,
-                exchangeRate: rate,
-                fees: {
-                    transferFee: transferFee,
-                    serviceFee: serviceFee,
-                },
-                expiresAt: Date.now() + 60000, // 60 seconds
-            })
+        if (backendQuote) {
+            setQuote(backendQuote)
             setSecondsRemaining(60)
-            setIsLoadingQuote(false)
-        }, 500)
-
-        return () => clearTimeout(timer)
-    }, [amount, sourceCountry, targetCountry, rates])
+        } else {
+            setQuote(null)
+            setSecondsRemaining(0)
+        }
+    }, [backendQuote])
 
     // Quote expiry countdown
     useEffect(() => {
@@ -219,6 +192,9 @@ export default function SendMoneyPage() {
             {/* Main Content */}
             <main className="container relative mx-auto px-4 py-12 pb-24">
                 <div className="mx-auto max-w-4xl">
+                    {/* Daily Limit Banner */}
+                    <DailyLimitBanner />
+
                     {/* Progress Steps */}
                     <motion.div
                         className="mb-8 flex items-center justify-center gap-1 sm:gap-4 sm:mb-12"
@@ -346,9 +322,73 @@ export default function SendMoneyPage() {
                         <Card className="mt-8 mb-8 border-0 shadow-2xl shadow-[#8f0101]/10 rounded-2xl">
                             <div className="bg-gradient-to-br from-[#8f0101] to-[#6f0000] p-6 rounded-t-2xl">
                                 <CardTitle className="text-2xl text-white">They receive</CardTitle>
-                                <p className="mt-2 text-white/90">Directly to their bank or wallet</p>
+                                <p className="mt-2 text-white/90">Choose delivery method and destination</p>
                             </div>
-                            <CardContent className="space-y-4 p-8">
+                            <CardContent className="space-y-6 p-8">
+
+                                {/* Delivery Method Toggle */}
+                                <div className="space-y-2">
+                                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">Delivery Method</p>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={() => setDeliveryMethod('bank')}
+                                            className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${deliveryMethod === 'bank'
+                                                ? 'border-[#c00101] bg-[#c00101]/5 dark:bg-[#c00101]/10'
+                                                : 'border-gray-200 bg-white hover:border-red-300 dark:border-gray-700 dark:bg-gray-800'
+                                                }`}
+                                        >
+                                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${deliveryMethod === 'bank' ? 'bg-gradient-to-br from-[#c00101] to-[#8f0101]' : 'bg-gray-100 dark:bg-gray-700'
+                                                }`}>
+                                                <Building2 className={`h-5 w-5 ${deliveryMethod === 'bank' ? 'text-white' : 'text-gray-500'}`} />
+                                            </div>
+                                            <div>
+                                                <p className={`text-xs font-semibold ${deliveryMethod === 'bank' ? 'text-[#c00101]' : 'text-gray-900 dark:text-white'}`}>Bank Transfer</p>
+                                            </div>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setDeliveryMethod('cash')}
+                                            className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${deliveryMethod === 'cash'
+                                                ? 'border-[#c00101] bg-[#c00101]/5 dark:bg-[#c00101]/10'
+                                                : 'border-gray-200 bg-white hover:border-red-300 dark:border-gray-700 dark:bg-gray-800'
+                                                }`}
+                                        >
+                                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${deliveryMethod === 'cash' ? 'bg-gradient-to-br from-[#c00101] to-[#8f0101]' : 'bg-gray-100 dark:bg-gray-700'
+                                                }`}>
+                                                <Banknote className={`h-5 w-5 ${deliveryMethod === 'cash' ? 'text-white' : 'text-gray-500'}`} />
+                                            </div>
+                                            <div>
+                                                <p className={`text-xs font-semibold ${deliveryMethod === 'cash' ? 'text-[#c00101]' : 'text-gray-900 dark:text-white'}`}>Cash Pickup</p>
+                                            </div>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setDeliveryMethod('wallet')}
+                                            className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${deliveryMethod === 'wallet'
+                                                ? 'border-[#c00101] bg-[#c00101]/5 dark:bg-[#c00101]/10'
+                                                : 'border-gray-200 bg-white hover:border-red-300 dark:border-gray-700 dark:bg-gray-800'
+                                                }`}
+                                        >
+                                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${deliveryMethod === 'wallet' ? 'bg-gradient-to-br from-[#c00101] to-[#8f0101]' : 'bg-gray-100 dark:bg-gray-700'
+                                                }`}>
+                                                <Zap className={`h-5 w-5 ${deliveryMethod === 'wallet' ? 'text-white' : 'text-gray-500'}`} />
+                                            </div>
+                                            <div>
+                                                <p className={`text-xs font-semibold ${deliveryMethod === 'wallet' ? 'text-[#c00101]' : 'text-gray-900 dark:text-white'}`}>Mobile Wallet</p>
+                                            </div>
+                                        </button>
+                                    </div>
+                                    {deliveryMethod === 'cash' && (
+                                        <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2">
+                                            📍 Recipient will receive a pickup code to collect cash at a nearby agent location.
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Country + Amount */}
                                 <div className="space-y-3">
                                     <div className="relative">
                                         <div className="flex items-center gap-4 rounded-2xl border-2 border-gray-200 bg-gradient-to-br from-gray-50 to-white p-6 transition-all hover:border-red-300 focus-within:border-[#c00101] focus-within:ring-4 focus-within:ring-[#c00101]/10 dark:border-gray-700 dark:from-gray-800 dark:to-gray-900 dark:hover:border-red-600">
@@ -422,8 +462,15 @@ export default function SendMoneyPage() {
                                                     <TrendingDown className="h-6 w-6 text-white" />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">Live Exchange Rate</h3>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">Best rates guaranteed</p>
+                                                    <h3 className="text-lg font-bold flex items-center gap-2 text-gray-900 dark:text-white">Live Exchange Rate
+                                                        <span className="relative flex h-3 w-3">
+                                                            {!pairStatus.isStale && <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${rateStatusColor} opacity-75`}></span>}
+                                                            <span className={`relative inline-flex rounded-full h-3 w-3 ${rateStatusColor}`}></span>
+                                                        </span>
+                                                    </h3>
+                                                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                                                        Updated {pairStatus.ageSeconds} seconds ago
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -482,19 +529,33 @@ export default function SendMoneyPage() {
                                             </div>
 
                                             <div className="flex justify-between text-sm">
-                                                <span className="text-gray-600 dark:text-gray-400">Transfer fee (1%)</span>
+                                                <span className="text-gray-600 dark:text-gray-400">Transfer fee</span>
                                                 <span className="font-semibold text-gray-900 dark:text-white">
-                                                    - {sourceCountry.symbol}
+                                                    + {sourceCountry.symbol}
                                                     {quote.fees.transferFee.toFixed(2)}
                                                 </span>
                                             </div>
 
                                             <div className="flex justify-between text-sm">
-                                                <span className="text-gray-600 dark:text-gray-400">Service fee (1%)</span>
+                                                <span className="text-gray-600 dark:text-gray-400">Service fee (flat)</span>
                                                 <span className="font-semibold text-gray-900 dark:text-white">
-                                                    - {sourceCountry.symbol}
+                                                    + {sourceCountry.symbol}
                                                     {quote.fees.serviceFee.toFixed(2)}
                                                 </span>
+                                            </div>
+
+                                            {quote.fees.promoDiscountAmount && quote.fees.promoDiscountAmount > 0 && (
+                                                <div className="flex justify-between text-sm text-green-600 dark:text-green-400 font-medium bg-green-50 dark:bg-green-900/20 p-2 rounded-lg">
+                                                    <span>Promo ({quote.fees.promoCode}) applied</span>
+                                                    <span>
+                                                        - {sourceCountry.symbol}
+                                                        {quote.fees.promoDiscountAmount.toFixed(2)}
+                                                    </span>
+                                                </div>
+                                            )}
+
+                                            <div className="w-full pt-2">
+                                                <PromoCodeInput currentPromo={promoCode} onApply={(code) => setPromoCode(code || undefined)} />
                                             </div>
 
                                             <div className="border-t-2 border-gray-200 pt-4 dark:border-gray-700">

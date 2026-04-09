@@ -2,6 +2,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronRight, ChevronLeft, Plus, ArrowUpRight, ArrowDownLeft, RefreshCcw } from 'lucide-react'
@@ -10,15 +11,14 @@ import { Button } from '@/components/ui/button'
 import { useWalletBalances } from '@/hooks/use-wallet'
 import { cn } from '@/lib/utils'
 import { CurrencyConversionModal } from '@/components/wallet/currency-conversion-modal'
-import { AddMoneyModal } from '@/components/wallet/add-money-modal'
 import { InjectWalletInit } from '@/components/wallet/inject-wallet-init'
 
 export function MultiCurrencyWallet() {
+    const router = useRouter()
     const { data: balances, isLoading } = useWalletBalances()
     const [currentIndex, setCurrentIndex] = useState(0)
     const [direction, setDirection] = useState(0)
     const [isConversionOpen, setIsConversionOpen] = useState(false)
-    const [isAddMoneyOpen, setIsAddMoneyOpen] = useState(false)
 
     const nextCurrency = () => {
         if (!balances) return
@@ -72,7 +72,7 @@ export function MultiCurrencyWallet() {
                         size="icon"
                         variant="ghost"
                         className="rounded-full bg-white/10 text-white hover:bg-white/20"
-                        onClick={() => setIsAddMoneyOpen(true)}
+                        onClick={() => router.push(`/add-money?currency=${currentBalance.currency}`)}
                     >
                         <Plus className="h-5 w-5" />
                     </Button>
@@ -129,7 +129,7 @@ export function MultiCurrencyWallet() {
                     <Button
                         className="flex h-auto flex-col gap-2 border-0 bg-white/10 py-4 text-white hover:bg-white/20"
                         variant="outline"
-                        onClick={() => setIsAddMoneyOpen(true)}
+                        onClick={() => router.push(`/add-money?currency=${currentBalance.currency}`)}
                     >
                         <div className="rounded-full bg-white/20 p-2">
                             <ArrowDownLeft className="h-5 w-5" />
@@ -178,12 +178,7 @@ export function MultiCurrencyWallet() {
                 sourceBalance={currentBalance}
             />
 
-            {/* Add Money Modal */}
-            <AddMoneyModal
-                isOpen={isAddMoneyOpen}
-                onClose={() => setIsAddMoneyOpen(false)}
-                currentBalance={currentBalance}
-            />
+
         </Card>
     )
 }

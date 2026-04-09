@@ -3,19 +3,21 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowLeft, User, Bell, Shield, Globe2, Lock, Sliders } from 'lucide-react'
+import { ArrowLeft, User, Bell, Shield, Globe2, Lock, Sliders, Clock, CheckCircle } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
 import { useState } from 'react'
+import { useProfile } from '@/hooks/use-profile'
 import { complianceService, RiskScoreResponse } from '@/lib/services/compliance-service'
 import { Modal } from '@/components/ui/modal'
-import { Loader2, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Loader2, AlertTriangle } from 'lucide-react'
 
 export default function SettingsPage() {
     const [showRiskModal, setShowRiskModal] = useState(false)
     const [riskData, setRiskData] = useState<RiskScoreResponse | null>(null)
     const [isLoadingRisk, setIsLoadingRisk] = useState(false)
+    const { data: profile, isLoading: profileLoading } = useProfile()
 
     const handleCheckRisk = async () => {
         setShowRiskModal(true)
@@ -79,16 +81,34 @@ export default function SettingsPage() {
                             </CardContent>
                         </Card>
 
-                        <Link href="/kyc">
-                            <Card className="h-full border-0 shadow-lg transition-transform hover:scale-[1.02]">
+                        {/* Identity Verification Card */}
+                        <Link href={profile?.kycStatus === 'VERIFIED' ? '#' : '/kyc'} className={profile?.kycStatus === 'VERIFIED' ? 'cursor-default pointer-events-none' : ''}>
+                            <Card className={`h-full border-0 shadow-lg transition-transform ${profile?.kycStatus !== 'VERIFIED' ? 'hover:scale-[1.02]' : 'opacity-90'}`}>
                                 <CardContent className="flex items-center gap-4 p-6">
-                                    <div className="rounded-full bg-red-100 p-3 text-[#c00101] dark:bg-red-900/30">
-                                        <Shield className="h-6 w-6" />
+                                    <div className={`rounded-full p-3 ${
+                                        profile?.kycStatus === 'VERIFIED' ? 'bg-green-100 text-green-600 dark:bg-green-900/30' :
+                                        profile?.kycStatus === 'PENDING' ? 'bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30' :
+                                        profile?.kycStatus === 'FAILED' || profile?.kycStatus === 'REJECTED' ? 'bg-red-100 text-red-600 dark:bg-red-900/30' :
+                                        'bg-red-100 text-[#c00101] dark:bg-red-900/30'
+                                    }`}>
+                                        {profile?.kycStatus === 'VERIFIED' ? <CheckCircle className="h-6 w-6" /> : 
+                                         profile?.kycStatus === 'PENDING' ? <Clock className="h-6 w-6" /> : 
+                                         <Shield className="h-6 w-6" />}
                                     </div>
-                                    <div>
+                                    <div className="flex-1">
                                         <h3 className="font-semibold text-gray-900 dark:text-white">Identity Verification</h3>
-                                        <p className="text-sm text-gray-500">Increase your limits</p>
+                                        <p className="text-sm text-gray-500">
+                                            {profile?.kycStatus === 'VERIFIED' ? 'Account verified' :
+                                             profile?.kycStatus === 'PENDING' ? 'Verification in progress' :
+                                             profile?.kycStatus === 'FAILED' || profile?.kycStatus === 'REJECTED' ? 'Verification failed' :
+                                             'Increase your limits'}
+                                        </p>
                                     </div>
+                                    {profile?.kycStatus === 'VERIFIED' && (
+                                        <div className="mt-1 flex items-center justify-center rounded-full bg-green-500 p-1 text-white">
+                                            <CheckCircle className="h-4 w-4" />
+                                        </div>
+                                    )}
                                 </CardContent>
                             </Card>
                         </Link>
@@ -107,7 +127,7 @@ export default function SettingsPage() {
                             </Card>
                         </Link>
 
-                        <Link href="/support" className="md:col-span-2">
+                        <Link href="/support">
                             <Card className="h-full border-0 shadow-lg transition-transform hover:scale-[1.02]">
                                 <CardContent className="flex items-center gap-4 p-6">
                                     <div className="rounded-full bg-gray-100 p-3 text-gray-600 dark:bg-gray-900/30">
@@ -150,17 +170,28 @@ export default function SettingsPage() {
                         </Link>
                     </div>
 
-                    {/* Profile Section (simplified) */}
+                    {/* Profile Section */}
                     <Card className="border-0 shadow-lg">
                         <CardContent className="flex items-center gap-4 p-6">
-                            <div className="rounded-full bg-gray-100 p-3 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                                <User className="h-6 w-6" />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-100 to-rose-100 text-lg font-bold text-[#c00101] dark:from-red-900 dark:to-rose-900 dark:text-red-300">
+                                {profileLoading ? '…' : (profile?.fullName?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) ?? <User className="h-6 w-6" />)}
                             </div>
-                            <div>
-                                <h3 className="font-semibold text-gray-900 dark:text-white">John Doe</h3>
-                                <p className="text-sm text-gray-500">john@example.com • +1 234 567 8900</p>
+                            <div className="min-w-0">
+                                {profileLoading ? (
+                                    <>
+                                        <div className="h-4 w-32 animate-pulse rounded bg-gray-200 dark:bg-gray-700" />
+                                        <div className="mt-2 h-3 w-48 animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
+                                    </>
+                                ) : (
+                                    <>
+                                        <h3 className="truncate font-semibold text-gray-900 dark:text-white">{profile?.fullName ?? '—'}</h3>
+                                        <p className="truncate text-sm text-gray-500">
+                                            {profile?.email ?? '—'}{profile?.phoneNumber ? ` • ${profile.phoneNumber}` : ''}
+                                        </p>
+                                    </>
+                                )}
                             </div>
-                            <Link href="/settings/profile" className="ml-auto">
+                            <Link href="/settings/profile" className="ml-auto shrink-0">
                                 <Button variant="outline">Edit</Button>
                             </Link>
                         </CardContent>
@@ -182,8 +213,8 @@ export default function SettingsPage() {
                 ) : riskData ? (
                     <div className="space-y-6 text-center">
                         <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${riskData.level === 'LOW' ? 'bg-green-100 text-green-600' :
-                                riskData.level === 'MEDIUM' ? 'bg-yellow-100 text-yellow-600' :
-                                    'bg-red-100 text-red-600'
+                            riskData.level === 'MEDIUM' ? 'bg-yellow-100 text-yellow-600' :
+                                'bg-red-100 text-red-600'
                             }`}>
                             {riskData.level === 'LOW' ? <CheckCircle className="h-10 w-10" /> : <AlertTriangle className="h-10 w-10" />}
                         </div>
@@ -191,8 +222,8 @@ export default function SettingsPage() {
                         <div>
                             <div className="text-4xl font-bold">{riskData.riskScore}</div>
                             <div className={`mt-1 text-sm font-semibold tracking-wide ${riskData.level === 'LOW' ? 'text-green-600' :
-                                    riskData.level === 'MEDIUM' ? 'text-yellow-600' :
-                                        'text-red-600'
+                                riskData.level === 'MEDIUM' ? 'text-yellow-600' :
+                                    'text-red-600'
                                 }`}>
                                 {riskData.level} RISK
                             </div>

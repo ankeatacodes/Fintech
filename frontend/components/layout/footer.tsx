@@ -92,35 +92,36 @@ export function Footer() {
                     {/* Send From */}
                     <div>
                         <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-900 dark:text-white">
-                            Send Money From
+                            Countries
                         </h3>
-                        <ul className="space-y-3">
-                            <li className="flex items-center gap-2">
-                                <span className="text-lg">🇺🇸</span>
-                                <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">United States</Link>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-lg">🇬🇧</span>
-                                <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">United Kingdom</Link>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-lg">🇨🇦</span>
-                                <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">Canada</Link>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-lg">🇦🇺</span>
-                                <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">Australia</Link>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-lg">🇸🇬</span>
-                                <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">Singapore</Link>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-lg">🇲🇾</span>
-                                <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">Malaysia</Link>
-                            </li>
+                        <ul className="space-y-2">
+                            {[
+                                { flag: '🇮🇪', name: 'Ireland' },
+                                { flag: '🇸🇪', name: 'Sweden' },
+                                { flag: '🇩🇰', name: 'Denmark' },
+                                { flag: '🇳🇴', name: 'Norway' },
+                                { flag: '🇮🇳', name: 'India' },
+                                { flag: '🇧🇩', name: 'Bangladesh' },
+                                { flag: '🇳🇵', name: 'Nepal' },
+                                { flag: '🇨🇳', name: 'China' },
+                                { flag: '🇵🇭', name: 'Philippines' },
+                                { flag: '🇧🇯', name: 'Benin' },
+                                { flag: '🇷🇼', name: 'Rwanda' },
+                                { flag: '🇿🇲', name: 'Zambia' },
+                                { flag: '🇨🇦', name: 'Canada' },
+                                { flag: '🇦🇷', name: 'Argentina' },
+                                { flag: '🇺🇸', name: 'USA' },
+                                { flag: '🇵🇱', name: 'Poland' },
+                                { flag: '🇬🇷', name: 'Greece' },
+                            ].map(({ flag, name }) => (
+                                <li key={name} className="flex items-center gap-2">
+                                    <span className="text-base">{flag}</span>
+                                    <Link href="#" className="text-sm text-gray-600 hover:text-[#c00101] dark:text-gray-400 dark:hover:text-red-400">{name}</Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
+
 
                     {/* Follow Us & App */}
                     <div>

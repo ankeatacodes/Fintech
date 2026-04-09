@@ -7,6 +7,8 @@ export interface Recipient {
     country: string;
     bankName: string;
     accountNumber: string;
+    phoneNumber?: string;
+    upiId?: string;
 }
 
 export const recipientService = {

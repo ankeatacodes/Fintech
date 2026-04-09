@@ -4,11 +4,10 @@
 import { useState } from 'react'
 import { Modal } from '@/components/ui/modal'
 import { Button } from '@/components/ui/button'
-import { CreditCard, Building, Wallet, Check } from 'lucide-react'
+import { CreditCard, Building, Check } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { WalletBalance } from '@/hooks/use-wallet'
-import { useInitiatePayment, useVerifyPayment } from '@/hooks/use-payments'
-import { useQueryClient } from '@tanstack/react-query'
+import { useWiseAddMoney } from '@/hooks/use-wallet'
 
 interface AddMoneyModalProps {
     isOpen: boolean
@@ -22,29 +21,17 @@ export function AddMoneyModal({ isOpen, onClose, currentBalance }: AddMoneyModal
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
 
-    const initiatePaymentMutation = useInitiatePayment();
-    const verifyPaymentMutation = useVerifyPayment();
-    const queryClient = useQueryClient();
+    const { mutateAsync: wiseAddMoney } = useWiseAddMoney()
 
     const handleAddMoney = async () => {
         if (!amount) return;
         setIsLoading(true);
         try {
-            // 1. Initiate Payment
-            const initiation = await initiatePaymentMutation.mutateAsync(parseFloat(amount));
-            console.log("Payment Initiated:", initiation);
-
-            // 2. Simulate User Payment on Gateway (Mock delay)
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            // 3. Verify and Update Wallet
-            await verifyPaymentMutation.mutateAsync({
-                paymentId: initiation.gatewayOrderId,
-                amount: amount
+            await wiseAddMoney({
+                amount: parseFloat(amount),
+                currency: currentBalance.currency,
+                reference: `Top-up via ${method}`
             });
-
-            // 4. Success
-            queryClient.invalidateQueries({ queryKey: ['wallet-balances'] });
             setSuccess(true);
             setTimeout(() => {
                 setSuccess(false);
@@ -52,12 +39,12 @@ export function AddMoneyModal({ isOpen, onClose, currentBalance }: AddMoneyModal
                 onClose();
             }, 2000);
         } catch (error) {
-            console.error("Payment failed", error);
-            // Handle error state (e.g. show toast)
+            console.error("Add money failed", error);
         } finally {
             setIsLoading(false);
         }
     }
+
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={`Add ${currentBalance.currency}`}>

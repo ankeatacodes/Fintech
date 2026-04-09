@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 
-const API_KEY = '353c731b58651c6b3719aa86'
+const API_KEY = '1e74a3fd6066cef7bf3a1c68'
 const BASE_URL = 'https://v6.exchangerate-api.com/v6'
 
 interface ExchangeRatesResponse {

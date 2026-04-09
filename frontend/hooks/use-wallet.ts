@@ -31,22 +31,20 @@ const getMeta = (currency: string) => {
 
 const fetchBalances = async (): Promise<WalletBalance[]> => {
     try {
-        const response: any = await api.get('/api/wallet/balance');
-        // Backend returns single object: { currency: "USD", balance: 100.00 }
-        // Frontend expects array for multi-currency carousel. 
-        // For now, we wrap the single backend wallet in an array.
-        // Future: Backend might support multiple wallets per user.
+        const response: any[] = await api.get('/api/wallet/balances');
 
-        const meta = getMeta(response.currency);
-        return [{
-            currency: response.currency,
-            amount: response.balance,
-            symbol: meta.symbol,
-            flag: meta.flag,
-            accountNumber: response.accountNumber
-        }];
+        return response.map(w => {
+            const meta = getMeta(w.currency);
+            return {
+                currency: w.currency,
+                amount: w.balance,
+                symbol: meta.symbol,
+                flag: meta.flag,
+                accountNumber: w.accountNumber
+            };
+        });
     } catch (error) {
-        console.error("Failed to fetch wallet balance", error);
+        console.error("Failed to fetch wallet balances", error);
         return [];
     }
 };
@@ -77,3 +75,30 @@ export function useCreateWallet() {
         }
     });
 }
+
+export function useExchangeCurrency() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: { fromCurrency: string; toCurrency: string; amount: number }) => {
+            // Uses the Wise Sandbox live rate exchange endpoint
+            return await api.post('/api/wallet/wise/exchange', data);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['wallet-balances'] });
+        }
+    });
+}
+
+/** Add money via Wise Sandbox simulation */
+export function useWiseAddMoney() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: { amount: number; currency: string; reference?: string }) => {
+            return await api.post('/api/wallet/wise/add-money', data);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['wallet-balances'] });
+        }
+    });
+}
+

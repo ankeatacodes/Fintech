@@ -2,7 +2,7 @@ import { api } from '@/lib/api';
 
 export interface KYCStatus {
     email: string;
-    kycStatus: 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED' | 'NOT_SUBMITTED';
+    kycStatus: 'PENDING_VERIFICATION' | 'PENDING' | 'VERIFIED' | 'REJECTED' | 'FAILED' | 'NOT_SUBMITTED';
     isVerified: boolean;
     submittedAt?: string;
     rejectionReason?: string;
@@ -36,5 +36,13 @@ export const kycService = {
 
     async getKYCStatus(): Promise<KYCStatus> {
         return api.get('/api/kyc/status');
+    },
+
+    async startDiditKyc(): Promise<{ verificationId: string; redirectUrl: string }> {
+        return api.post('/api/kyc/start');
+    },
+
+    async getDiditKycStatus(verificationId: string): Promise<{ status: string }> {
+        return api.get(`/api/kyc/didit-status/${verificationId}`);
     }
 };

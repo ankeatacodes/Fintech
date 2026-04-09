@@ -1,14 +1,14 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Modal } from '@/components/ui/modal'
 import { CountrySelector, COUNTRIES, Country } from '@/components/ui/country-selector'
 import { Button } from '@/components/ui/button'
 import { ArrowDown } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useExchangeRates } from '@/hooks/use-exchange-rates'
-import { WalletBalance } from '@/hooks/use-wallet'
+import { WalletBalance, useExchangeCurrency } from '@/hooks/use-wallet'
 
 interface CurrencyConversionModalProps {
     isOpen: boolean
@@ -24,6 +24,20 @@ export function CurrencyConversionModal({ isOpen, onClose, sourceBalance }: Curr
     const [targetCountry, setTargetCountry] = useState<Country>(COUNTRIES[4]) // Default to NGN
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
+    const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+    // Sync sourceCountry with sourceBalance.currency when modal opens or balance changes
+    useEffect(() => {
+        if (isOpen) {
+            const newSource = COUNTRIES.find(c => c.currency === sourceBalance.currency) || COUNTRIES[0];
+            setSourceCountry(newSource);
+            setTargetCountry(prev =>
+                prev.currency === newSource.currency
+                    ? (COUNTRIES.find(c => c.currency !== newSource.currency) || COUNTRIES[0])
+                    : prev
+            );
+        }
+    }, [isOpen, sourceBalance.currency]);
 
     // Fetch real-time rates
     const { rates, isLoading: isRatesLoading } = useExchangeRates(sourceBalance.currency)
@@ -32,17 +46,34 @@ export function CurrencyConversionModal({ isOpen, onClose, sourceBalance }: Curr
     // Calculate converted amount
     const convertedAmount = (amount && rate) ? (parseFloat(amount) * rate).toFixed(2) : '0.00'
 
+    const { mutate: exchangeCurrency } = useExchangeCurrency()
+
     const handleConvert = () => {
         setIsLoading(true)
-        setTimeout(() => {
-            setIsLoading(false)
-            setSuccess(true)
-            setTimeout(() => {
-                setSuccess(false)
-                setAmount('')
-                onClose()
-            }, 2000)
-        }, 1500)
+        setErrorMsg(null)
+        exchangeCurrency(
+            {
+                fromCurrency: sourceCountry.currency,
+                toCurrency: targetCountry.currency,
+                amount: parseFloat(amount)
+            },
+            {
+                onSuccess: () => {
+                    setIsLoading(false)
+                    setSuccess(true)
+                    setTimeout(() => {
+                        setSuccess(false)
+                        setAmount('')
+                        onClose()
+                    }, 2000)
+                },
+                onError: (error: any) => {
+                    setIsLoading(false)
+                    setErrorMsg(error.message || "Failed to convert currency.")
+                    console.error("Exchange failed:", error)
+                }
+            }
+        )
     }
 
     return (
@@ -129,6 +160,15 @@ export function CurrencyConversionModal({ isOpen, onClose, sourceBalance }: Curr
                                 {isRatesLoading ? 'Loading...' : `1 ${sourceCountry.currency} = ${rate.toFixed(4)} ${targetCountry.currency}`}
                             </span>
                         </div>
+
+                        {/* Add Error Message Block */}
+                        {errorMsg && (
+                            <div className="rounded-xl bg-red-50 p-4 border border-red-200 dark:bg-red-900/20 dark:border-red-800">
+                                <p className="text-sm font-medium text-red-600 dark:text-red-400">
+                                    {errorMsg}
+                                </p>
+                            </div>
+                        )}
 
                         <Button
                             className="w-full rounded-xl bg-[#c00101] py-6 text-lg font-semibold hover:bg-[#a00101]"

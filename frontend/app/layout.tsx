@@ -27,12 +27,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        suppressHydrationWarning
       >
         <Providers>
-          <div className="flex min-h-screen flex-col">
-            <div className="flex-1">{children}</div>
-            <Footer />
-          </div>
+          <div className="flex-1">{children}</div>
           <Toaster />
         </Providers>
       </body>
@@ -40,5 +38,4 @@ export default function RootLayout({
   );
 }
 
-import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/sonner";

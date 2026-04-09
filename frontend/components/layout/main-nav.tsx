@@ -3,11 +3,12 @@
 
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { LayoutGrid, Send, Users, History, Settings, Bell, LogOut } from 'lucide-react'
+import { LayoutGrid, Send, Users, History, Settings, Bell, LogOut, Globe } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '@/lib/language-context'
 import { authService } from '@/lib/auth'
+import { GoogleTranslate } from '@/components/google-translate'
 
 export function MainNav() {
     const pathname = usePathname()
@@ -16,7 +17,7 @@ export function MainNav() {
 
     const handleLogout = async () => {
         await authService.logout()
-        router.push('/login')
+        router.push('/')
     }
 
     const navItems = [
@@ -88,6 +89,23 @@ export function MainNav() {
                                     {t('nav.notifications')}
                                 </Link>
 
+                                <div className={cn(
+                                    'group relative flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition-all',
+                                    'text-gray-700 hover:bg-gray-50 hover:text-[#c00101] dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-[#c00101]',
+                                    'cursor-pointer items-center'
+                                )}>
+                                    <Globe className={cn(
+                                        'h-6 w-6 shrink-0',
+                                        'text-gray-400 group-hover:text-[#c00101] dark:group-hover:text-[#c00101]'
+                                    )} aria-hidden="true" />
+                                    <span>Language</span>
+
+                                    {/* Invisible Google Translate Overlay */}
+                                    <div className="absolute inset-0 z-10 opacity-0">
+                                        <GoogleTranslate />
+                                    </div>
+                                </div>
+
                                 <button
                                     onClick={handleLogout}
                                     className={cn(
@@ -133,6 +151,11 @@ export function MainNav() {
                             </Link>
                         )
                     })}
+                    <div className="flex flex-col items-center justify-center">
+                        <div className="scale-75 origin-center">
+                            <GoogleTranslate />
+                        </div>
+                    </div>
                     <button
                         onClick={handleLogout}
                         className="flex flex-col items-center gap-1 rounded-xl p-2 transition-all text-gray-500 hover:text-red-600 dark:text-gray-500 dark:hover:text-red-400"

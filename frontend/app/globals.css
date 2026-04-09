@@ -152,6 +152,37 @@
   }
 }
 
+/* Extreme overrides for Google Translate Dropdown */
+.skiptranslate>iframe.goog-te-menu-frame,
+div.goog-te-menu-frame.skiptranslate,
+iframe.goog-te-menu-frame {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 90vw !important;
+  max-width: 800px !important;
+  height: 80vh !important;
+  max-height: 80vh !important;
+  overflow-y: scroll !important;
+  overflow-x: hidden !important;
+  z-index: 2147483647 !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  border-radius: 12px !important;
+  display: block !important;
+  opacity: 1 !important;
+}
+
+/* Fix the body jumping down */
+body {
+  top: 0 !important;
+}
+
+/* Hide the top Google Translate banner entirely */
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+
 /* Custom animations for gradient orbs */
 @keyframes gradient-shift {
 

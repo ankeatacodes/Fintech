@@ -15,15 +15,23 @@ export interface Country {
 }
 
 export const COUNTRIES: Country[] = [
-    { code: 'US', name: 'United States', currency: 'USD', flag: '🇺🇸', symbol: '$' },
-    { code: 'GB', name: 'United Kingdom', currency: 'GBP', flag: '🇬🇧', symbol: '£' },
-    { code: 'EU', name: 'European Union', currency: 'EUR', flag: '🇪🇺', symbol: '€' },
-    { code: 'CA', name: 'Canada', currency: 'CAD', flag: '🇨🇦', symbol: '$' },
-    { code: 'NG', name: 'Nigeria', currency: 'NGN', flag: '🇳🇬', symbol: '₦' },
+    { code: 'IE', name: 'Ireland', currency: 'EUR', flag: '🇮🇪', symbol: '€' },
+    { code: 'SE', name: 'Sweden', currency: 'SEK', flag: '🇸🇪', symbol: 'kr' },
+    { code: 'DK', name: 'Denmark', currency: 'DKK', flag: '🇩🇰', symbol: 'kr' },
+    { code: 'NO', name: 'Norway', currency: 'NOK', flag: '🇳🇴', symbol: 'kr' },
     { code: 'IN', name: 'India', currency: 'INR', flag: '🇮🇳', symbol: '₹' },
+    { code: 'BD', name: 'Bangladesh', currency: 'BDT', flag: '🇧🇩', symbol: '৳' },
+    { code: 'NP', name: 'Nepal', currency: 'NPR', flag: '🇳🇵', symbol: 'Rs' },
+    { code: 'CN', name: 'China', currency: 'CNY', flag: '🇨🇳', symbol: '¥' },
     { code: 'PH', name: 'Philippines', currency: 'PHP', flag: '🇵🇭', symbol: '₱' },
-    { code: 'KE', name: 'Kenya', currency: 'KES', flag: '🇰🇪', symbol: 'KSh' },
-    { code: 'MX', name: 'Mexico', currency: 'MXN', flag: '🇲🇽', symbol: '$' },
+    { code: 'BJ', name: 'Benin', currency: 'XOF', flag: '🇧🇯', symbol: 'CFA' },
+    { code: 'RW', name: 'Rwanda', currency: 'RWF', flag: '🇷🇼', symbol: 'Fr' },
+    { code: 'ZM', name: 'Zambia', currency: 'ZMW', flag: '🇿🇲', symbol: 'ZK' },
+    { code: 'CA', name: 'Canada', currency: 'CAD', flag: '🇨🇦', symbol: '$' },
+    { code: 'AR', name: 'Argentina', currency: 'ARS', flag: '🇦🇷', symbol: '$' },
+    { code: 'US', name: 'USA', currency: 'USD', flag: '🇺🇸', symbol: '$' },
+    { code: 'PL', name: 'Poland', currency: 'PLN', flag: '🇵🇱', symbol: 'zł' },
+    { code: 'GR', name: 'Greece', currency: 'EUR', flag: '🇬🇷', symbol: '€' },
 ]
 
 interface CountrySelectorProps {

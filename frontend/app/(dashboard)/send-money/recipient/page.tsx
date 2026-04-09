@@ -15,13 +15,14 @@ import { recipientService, Recipient } from '@/lib/services/recipient'
 
 export default function RecipientPage() {
     const router = useRouter()
-    const { quote, setRecipient, targetCountry } = useSendMoneyStore()
+    const { quote, setRecipient, targetCountry, deliveryMethod } = useSendMoneyStore()
     const [searchQuery, setSearchQuery] = useState('')
     const [isAddingRecipient, setIsAddingRecipient] = useState(false)
     const [newRecipientName, setNewRecipientName] = useState('')
     const [newRecipientBank, setNewRecipientBank] = useState('')
     const [newRecipientAccount, setNewRecipientAccount] = useState('')
-
+    const [newRecipientPhone, setNewRecipientPhone] = useState('')
+    const [newRecipientUpi, setNewRecipientUpi] = useState('')
     // API State
     const [savedRecipients, setSavedRecipients] = useState<Recipient[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -74,7 +75,9 @@ export default function RecipientPage() {
                 lastName: lastName || 'Unknown', // Fallback if single name
                 country: targetCountry?.name || 'Unknown',
                 bankName: newRecipientBank,
-                accountNumber: newRecipientAccount
+                accountNumber: newRecipientAccount,
+                phoneNumber: deliveryMethod === 'wallet' && targetCountry?.name === 'Bangladesh' ? newRecipientPhone : '',
+                upiId: deliveryMethod === 'wallet' && targetCountry?.name === 'India' ? newRecipientUpi : '',
             }
 
             // Call API
@@ -90,6 +93,8 @@ export default function RecipientPage() {
             setNewRecipientName('')
             setNewRecipientBank('')
             setNewRecipientAccount('')
+            setNewRecipientPhone('')
+            setNewRecipientUpi('')
 
             // Ideally auto-select, but list refresh might reorder.
         } catch (error) {
@@ -223,28 +228,70 @@ export default function RecipientPage() {
                             disabled={isSubmitting}
                         />
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Bank Name</label>
-                        <Input
-                            placeholder="e.g. Chase Bank"
-                            value={newRecipientBank}
-                            onChange={(e) => setNewRecipientBank(e.target.value)}
-                            disabled={isSubmitting}
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Account Number</label>
-                        <Input
-                            placeholder="e.g. 1234567890"
-                            value={newRecipientAccount}
-                            onChange={(e) => setNewRecipientAccount(e.target.value)}
-                            disabled={isSubmitting}
-                        />
-                    </div>
+                    {deliveryMethod === 'wallet' ? (
+                        targetCountry?.name === 'Bangladesh' ? (
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">bKash Phone Number</label>
+                                <Input
+                                    placeholder="e.g. +8801712345678"
+                                    value={newRecipientPhone}
+                                    onChange={(e) => setNewRecipientPhone(e.target.value)}
+                                    disabled={isSubmitting}
+                                />
+                            </div>
+                        ) : targetCountry?.name === 'India' ? (
+                            <div className="space-y-2 mt-4">
+                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">UPI ID</label>
+                                <Input
+                                    placeholder="e.g. username@okhdfcbank"
+                                    value={newRecipientUpi}
+                                    onChange={(e) => setNewRecipientUpi(e.target.value)}
+                                    disabled={isSubmitting}
+                                />
+                            </div>
+                        ) : (
+                            <div className="p-4 mt-4 text-sm text-center text-amber-600 bg-amber-50 rounded-lg dark:bg-amber-950/30 dark:text-amber-400">
+                                Mobile Wallet transfers are not currently supported for {targetCountry?.name}. Please select Bank Transfer instead.
+                            </div>
+                        )
+                    ) : deliveryMethod === 'cash' ? (
+                        <div className="p-4 mt-4 text-sm text-amber-600 bg-amber-50 rounded-lg dark:bg-amber-950/30 dark:text-amber-400">
+                            Cash Pickup requires a valid recipient name to generate a pickup code. No bank details are needed.
+                        </div>
+                    ) : (
+                        <>
+                            <div className="space-y-2 mt-4">
+                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Bank Name</label>
+                                <Input
+                                    placeholder="e.g. Chase Bank"
+                                    value={newRecipientBank}
+                                    onChange={(e) => setNewRecipientBank(e.target.value)}
+                                    disabled={isSubmitting}
+                                />
+                            </div>
+                            <div className="space-y-2 mt-4">
+                                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Account Number / IBAN</label>
+                                <Input
+                                    placeholder="e.g. 1234567890"
+                                    value={newRecipientAccount}
+                                    onChange={(e) => setNewRecipientAccount(e.target.value)}
+                                    disabled={isSubmitting}
+                                />
+                            </div>
+                        </>
+                    )}
+
                     <Button
                         className="w-full bg-[#c00101] hover:bg-[#a00101] mt-4"
                         onClick={handleAddRecipient}
-                        disabled={!newRecipientName || !newRecipientBank || !newRecipientAccount || isSubmitting}
+                        disabled={
+                            isSubmitting ||
+                            !newRecipientName ||
+                            (deliveryMethod === 'wallet' && targetCountry?.name === 'Bangladesh' ? !newRecipientPhone :
+                                (deliveryMethod === 'wallet' && targetCountry?.name === 'India' ? !newRecipientUpi :
+                                    (deliveryMethod === 'bank' ? (!newRecipientBank || !newRecipientAccount) : false))) ||
+                            (deliveryMethod === 'wallet' && !['Bangladesh', 'India'].includes(targetCountry?.name || ''))
+                        }
                     >
                         {isSubmitting ? (
                             <span className="flex items-center gap-2">
